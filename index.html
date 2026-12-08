@@ -475,7 +475,11 @@ function buildSheetParts(kind, sheetXml, tplSst, headers, rows) {
     const r = ri + 2;
     const cells = [];
     if (kind === "stock") {
-      row.forEach((v, ci) => { cells.push(`<c r="${colLetter(ci)}${r}" s="0" t="s"><v>${si(v)}</v></c>`); });
+      row.forEach((v, ci) => {
+        // InitialStock (col 1) and RemainingStock (col 2) are written as integers, not text
+        if ((ci === 1 || ci === 2) && Number.isFinite(Number(v))) cells.push(`<c r="${colLetter(ci)}${r}" s="0"><v>${Math.round(Number(v))}</v></c>`);
+        else cells.push(`<c r="${colLetter(ci)}${r}" s="0" t="s"><v>${si(v)}</v></c>`);
+      });
       parts.push(`<row r="${r}">${cells.join("")}</row>`);
     } else {
       row.forEach((v, ci) => {
